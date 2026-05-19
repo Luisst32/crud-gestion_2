@@ -1,0 +1,103 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Gestión CRUD{% endblock %}</title>
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    {% block layout %}{% endblock %}
+
+    <!-- JavaScript Interactivity -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 1. Navbar User Dropdown Toggle
+            const dropdownContainer = document.querySelector('.dropdown-container');
+            if (dropdownContainer) {
+                const trigger = dropdownContainer.querySelector('.dropdown-trigger');
+                const menu = dropdownContainer.querySelector('.dropdown-menu');
+                
+                trigger.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    menu.classList.toggle('show');
+                });
+            }
+
+            // 2. Post Options Dropdowns Toggle (Edit/Delete)
+            const postOptionContainers = document.querySelectorAll('.post-options');
+            postOptionContainers.forEach(container => {
+                const trigger = container.querySelector('.post-options-trigger');
+                const menu = container.querySelector('.post-options-menu');
+                
+                trigger.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    // Close other open post option menus first
+                    document.querySelectorAll('.post-options-menu').forEach(openMenu => {
+                        if (openMenu !== menu) {
+                            openMenu.classList.remove('show');
+                        }
+                    });
+                    menu.classList.toggle('show');
+                });
+            });
+
+            // Close all dropdowns when clicking outside
+            document.addEventListener('click', function() {
+                document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('show'));
+                document.querySelectorAll('.post-options-menu').forEach(m => m.classList.remove('show'));
+            });
+
+            // 3. File Input Name Visual Feedback
+            const fileInput = document.getElementById('image-upload-input');
+            const fileNameDisplay = document.getElementById('file-selected-name');
+            if (fileInput && fileNameDisplay) {
+                fileInput.addEventListener('change', function() {
+                    if (this.files && this.files.length > 0) {
+                        fileNameDisplay.textContent = this.files[0].name;
+                    } else {
+                        fileNameDisplay.textContent = 'Ningún archivo seleccionado';
+                    }
+                });
+            }
+
+            // 4. Interactive Visual-Only Actions (Like & Comment & Share)
+            const likeButtons = document.querySelectorAll('.like-btn');
+            likeButtons.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    this.classList.toggle('active');
+                    
+                    const countSpan = this.querySelector('.like-count');
+                    if (countSpan) {
+                        let currentCount = parseInt(countSpan.textContent, 10);
+                        if (this.classList.contains('active')) {
+                            countSpan.textContent = currentCount + 1;
+                            // Visual color change
+                            this.style.color = '#ef4444';
+                        } else {
+                            countSpan.textContent = currentCount - 1;
+                            this.style.color = '';
+                        }
+                    }
+                });
+            });
+
+            const commentButtons = document.querySelectorAll('.comment-btn');
+            commentButtons.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    // Focus description box if on main page
+                    const descInput = document.getElementById('id_description');
+                    if (descInput) {
+                        descInput.focus();
+                        descInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
