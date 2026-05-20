@@ -1,3 +1,4 @@
 Django>=5.0,<6.0
 python-dotenv>=1.0.0
+#libreria para subir archivos
 Pillow>=10.0.0
